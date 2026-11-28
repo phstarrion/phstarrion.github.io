@@ -5,10 +5,10 @@ import ServiceHub from '../components/ServiceHub.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const practices = [
-  ['Music', '声とビートから、感情の輪郭を音にする。'],
-  ['Visual', '光、衣装、人物の気配を一枚の画面へ。'],
-  ['Video', '音と画の時間を重ね、映像とMVをつくる。'],
-  ['Journal', '制作の途中で見つけたことを短く記録する。'],
+  ['Music', '声とビートから、感情の輪郭を音にする。', '/music/', '曲を聴く'],
+  ['Visual', '光、衣装、人物の気配を一枚の画面へ。', '/works/?category=visual', 'イラストを見る'],
+  ['Video', '音と画の時間を重ね、映像とMVをつくる。', '/videos/', '動画を見る'],
+  ['Journal', '制作の途中で見つけたことを短く記録する。', '/journal/', '制作ノートを読む'],
 ] as const;
 ---
 
@@ -18,11 +18,11 @@ const practices = [
 >
   <section class="about" aria-labelledby="about-title">
     <header class="about__header">
-      <p>Profile / Kanon Studio</p>
+      <p class="about__eyebrow">Profile / Kanon Studio</p>
       <h1 id="about-title">About</h1>
     </header>
 
-    <div class="about__profile">
+    <div class="about__profile" data-reveal>
       <figure>
         <Image
           src={mascot}
@@ -35,168 +35,69 @@ const practices = [
       <div>
         <p class="about__intro">Kanon Studioは、音楽、ビジュアル、映像を行き来しながら、まだない景色をつくる個人の制作活動です。</p>
         <p>音と光のあいだにある感情を、作品ごとに静かに編んでいます。</p>
+        <a class="text-link" href="/characters/">看板キャラクターのプロフィール <span aria-hidden="true">→</span></a>
       </div>
     </div>
 
     <section class="about__practices" aria-labelledby="practice-title">
       <div>
-        <p>Practice</p>
+        <p class="about__eyebrow">Practice</p>
         <h2 id="practice-title">Four fields</h2>
       </div>
       <ol>
-        {practices.map(([label, description], index) => (
-          <li>
+        {practices.map(([label, description, href, linkLabel], index) => (
+          <li data-reveal>
             <span>{String(index + 1).padStart(2, '0')}</span>
             <h3>{label}</h3>
             <p>{description}</p>
+            <a class="text-link" href={href}>{linkLabel} <span aria-hidden="true">→</span></a>
           </li>
         ))}
       </ol>
     </section>
 
-    <ServiceHub
-      headingId="about-service-hub-title"
-      heading="Kanon Studio elsewhere"
-    />
+    <div class="about__elsewhere" data-reveal>
+      <ServiceHub
+        headingId="about-service-hub-title"
+        heading="Kanon Studio elsewhere"
+      />
+    </div>
   </section>
 </BaseLayout>
 
 <style>
-  .about { margin-inline: auto; }
-  .about__profile { padding-block: 12px 28px; border-bottom: 1px solid var(--color-border); }
-  .about__header { border-top: 0; }
+  .about { display: grid; gap: clamp(40px, 6vw, 64px); max-width: 960px; margin-inline: auto; }
+  .about__eyebrow { width: fit-content; margin: 0 0 12px; padding: 5px 14px; border: 2.5px solid var(--pop-plum); border-radius: 999px; background: #fff; color: var(--pop-plum); font-family: var(--font-latin); font-weight: 600; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+  h1, h2 { display: inline-block; margin: 0; padding-inline: .1em; font-family: var(--font-latin); font-weight: 700; letter-spacing: .01em; color: var(--pop-plum); }
+  h1 { font-size: clamp(44px, 8vw, 76px); line-height: 1.15; background: linear-gradient(transparent 62%, var(--pop-yellow) 62% 92%, transparent 92%); }
+  h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.3; background: linear-gradient(transparent 62%, var(--pop-mint) 62% 92%, transparent 92%); }
 
-  .about {
-    display: grid;
-    gap: var(--space-2xl);
-    max-width: 960px;
-  }
+  .about__profile { display: grid; align-items: center; gap: 24px; padding: clamp(20px, 3.4vw, 36px); border: 2.5px solid var(--pop-plum); border-radius: 30px; background: var(--pop-lav-soft); box-shadow: 0 8px 0 var(--pop-lav); }
+  figure { margin: 0; width: min(176px, 46vw); justify-self: center; }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: center top; border: 2.5px solid var(--pop-plum); border-radius: 50%; background: #fff; box-shadow: 0 6px 0 var(--pop-pink); animation: pop-wiggle 5s ease-in-out infinite; }
+  .about__profile p { margin: 0; max-width: 560px; line-height: 2; color: var(--pop-plum); }
+  .about__intro { font-size: 17px; font-weight: 700; }
+  .about__profile p + p { margin-top: 12px; color: var(--color-muted); }
+  .about__profile .text-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
 
-  .about__header,
-  .about__practices {
-    border-top: 1px solid var(--color-border);
-    padding-top: var(--space-md);
-  }
+  .about__practices { display: grid; gap: 24px; }
+  ol { display: grid; gap: 18px; list-style: none; margin: 0; padding: 0; }
+  li { --tone: var(--pop-lav); --tone-soft: var(--pop-lav-soft); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 14px; padding: 18px 20px 14px; border: 2.5px solid var(--pop-plum); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--tone); transition: transform 240ms cubic-bezier(.3,1.6,.5,1), box-shadow 240ms ease; }
+  li:nth-child(2) { --tone: var(--pop-pink); --tone-soft: var(--pop-pink-soft); }
+  li:nth-child(3) { --tone: var(--pop-sky); --tone-soft: var(--pop-sky-soft); }
+  li:nth-child(4) { --tone: var(--pop-mint); --tone-soft: var(--pop-mint-soft); }
+  li:hover { transform: translateY(-5px) rotate(-.6deg); box-shadow: 0 11px 0 var(--tone); }
+  li > span { display: grid; place-items: center; width: 40px; height: 40px; border: 2.5px solid var(--pop-plum); border-radius: 50%; background: var(--tone); color: var(--pop-plum); font-family: var(--font-latin); font-weight: 700; font-size: 14px; }
+  h3 { margin: 0; font-family: var(--font-latin); font-weight: 700; font-size: 24px; letter-spacing: .01em; color: var(--pop-plum); }
+  li p { grid-column: 1 / -1; margin: 4px 0 0; color: var(--color-muted); font-size: 14px; line-height: 1.9; }
+  li .text-link { grid-column: 1 / -1; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; }
 
-  .about__header > p,
-  .about__practices > div > p,
-  .about__practices li > span {
-    color: var(--color-coral-hover);
-    font-size: var(--type-label-size);
-    font-weight: var(--type-label-weight);
-    letter-spacing: var(--type-label-letter-spacing);
-    line-height: var(--type-label-line-height);
-    margin: 0;
-    text-transform: uppercase;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    font-weight: var(--type-headline-lg-weight);
-    letter-spacing: var(--type-headline-lg-letter-spacing);
-  }
-
-  h1 {
-    font-size: clamp(2rem, 4vw, 2.625rem);
-    line-height: var(--type-display-line-height);
-    margin: var(--space-sm) 0 0;
-  }
-
-  h2 {
-    font-size: var(--type-headline-lg-size);
-    line-height: var(--type-headline-lg-line-height);
-    margin: var(--space-sm) 0 0;
-  }
-
-  .about__profile {
-    align-items: start;
-    display: grid;
-    gap: var(--space-xl);
-  }
-
-  figure {
-    margin: 0;
-    width: min(176px, 50vw);
-  }
-
-  figure img {
-    aspect-ratio: 1;
-    border-radius: 50%;
-    display: block;
-    height: auto;
-    object-fit: cover;
-    object-position: center top;
-    width: 100%;
-  }
-
-  .about__profile p {
-    line-height: var(--type-body-lg-line-height);
-    margin: 0;
-    max-width: 560px;
-  }
-
-  .about__profile p + p {
-    color: var(--color-muted);
-    margin-top: var(--space-md);
-  }
-
-  .about__intro {
-    font-size: var(--type-body-lg-size);
-  }
-
-  .about__practices {
-    display: grid;
-    gap: var(--space-xl);
-  }
-
-  ol {
-    border-bottom: 1px solid var(--color-border);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  li {
-    border-top: 1px solid var(--color-border);
-    display: grid;
-    gap: var(--space-sm) var(--space-md);
-    grid-template-columns: auto 1fr;
-    padding-block: var(--space-lg);
-  }
-
-  h3,
-  li p {
-    margin: 0;
-  }
-
-  h3 {
-    font-size: var(--type-headline-md-size);
-    line-height: var(--type-headline-md-line-height);
-  }
-
-  li p {
-    color: var(--color-muted);
-    grid-column: 2;
-    line-height: var(--type-body-md-line-height);
-  }
+  .about__elsewhere { padding: clamp(18px, 3vw, 28px); border: 2.5px dashed #3f355959; border-radius: 26px; background: #fff; }
 
   @media (min-width: 768px) {
-    .about__profile {
-      grid-template-columns: 176px minmax(0, 1fr);
-    }
-
-    .about__practices {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    }
-
-    li {
-      grid-template-columns: 48px minmax(140px, 1fr) minmax(0, 2fr);
-    }
-
-    li p {
-      grid-column: 3;
-    }
+    .about__profile { grid-template-columns: 176px minmax(0, 1fr); gap: 36px; }
+    figure { justify-self: start; }
+    ol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
   }
+  @media (prefers-reduced-motion: reduce) { figure img { animation: none; } }
 </style>

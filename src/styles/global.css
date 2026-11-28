@@ -235,7 +235,35 @@ body.theme-pop .site-header nav a:hover { background: var(--pop-lav-soft); trans
 body.theme-pop .site-header nav a[aria-current="page"] { background: var(--pop-plum); color: #fff; }
 body.theme-pop .site-header nav a[aria-current="page"]::after { display: none; }
 body.theme-pop .site-header summary { color: var(--pop-plum); font-weight: 700; }
-@media (max-width: 767px) { body.theme-pop .site-header { position: relative; padding-inline: 10px; } body.theme-pop .site-header__inner { border-radius: 22px; } }
+/* Phones: one compact sticky row. The menu opens as an overlay once JavaScript has initialised it
+   (data-initialized); without JavaScript the full list stays open in the page flow. */
+@media (max-width: 767px) {
+  body.theme-pop .site-header { padding: 8px 10px 0; }
+  body.theme-pop .site-header:not(:has(.site-header__menu[data-initialized])) { position: relative; }
+  body.theme-pop .site-header__inner { position: relative; border-radius: 26px; }
+  body.theme-pop .site-header__inner:has(.site-header__menu[data-initialized]) { flex-wrap: nowrap; min-height: 56px; padding: 4px 6px 4px 12px; }
+  body.theme-pop .site-header__brand { font-size: 17px; gap: 10px; }
+  body.theme-pop .site-header__menu[data-initialized] { width: auto; flex: none; }
+  body.theme-pop .site-header__menu[data-initialized] > summary { gap: 8px; min-height: 44px; padding: 0 14px 0 16px; border: 2.5px solid var(--pop-plum); border-radius: 999px; background: var(--pop-yellow); font-family: var(--font-display); font-weight: 400; font-size: 12px; letter-spacing: .06em; box-shadow: 0 3px 0 var(--pop-plum); transition: transform 160ms cubic-bezier(.3,1.6,.5,1), box-shadow 160ms ease, background-color 160ms ease; }
+  body.theme-pop .site-header__menu[data-initialized] > summary::after { content: ''; width: 16px; height: 12px; margin-left: 0; background: linear-gradient(var(--pop-plum) 0 0) 0 0 / 100% 2.5px no-repeat, linear-gradient(var(--pop-plum) 0 0) 0 50% / 100% 2.5px no-repeat, linear-gradient(var(--pop-plum) 0 0) 0 100% / 100% 2.5px no-repeat; transition: transform 220ms cubic-bezier(.3,1.6,.5,1); }
+  body.theme-pop .site-header__menu[data-initialized][open] > summary { background: var(--pop-pink); transform: translateY(3px); box-shadow: 0 0 0 var(--pop-plum); }
+  body.theme-pop .site-header__menu[data-initialized][open] > summary::after { transform: rotate(90deg); }
+  body.theme-pop .site-header__menu[data-initialized] > nav { position: absolute; inset: calc(100% + 10px) 0 auto; margin: 0; padding: 12px; border: 2.5px solid var(--pop-plum); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 #3f355924, 0 24px 48px #3f355933; animation: menu-drop 260ms cubic-bezier(.3,1.4,.5,1) both; transform-origin: 90% 0; }
+  body.theme-pop .site-header__menu[data-initialized] > nav ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body.theme-pop .site-header__menu[data-initialized] > nav a { width: 100%; justify-content: center; min-height: 48px; padding: 6px 10px; border: 2px solid var(--color-border); background: var(--color-canvas); text-align: center; }
+  body.theme-pop .site-header__menu[data-initialized] > nav li:last-child { grid-column: 1 / -1; }
+  body.theme-pop .site-header__menu[data-initialized] > nav .site-header__x { border-color: var(--pop-plum); background: var(--pop-lav-soft); }
+}
+@keyframes menu-drop { from { opacity: 0; transform: translateY(-8px) scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { body.theme-pop .site-header__menu > nav { animation: none !important; } }
+
+/* Reading progress: a thin candy stripe along the top edge, driven by scroll position where supported. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body.theme-pop::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 40; height: 4px; background: linear-gradient(90deg, var(--pop-pink), var(--pop-yellow), var(--pop-mint), var(--pop-sky), var(--pop-lav)); transform-origin: 0 50%; transform: scaleX(0); animation: read-progress linear both; animation-timeline: scroll(root block); pointer-events: none; }
+    @keyframes read-progress { to { transform: scaleX(1); } }
+  }
+}
 
 /* Shared pop surfaces */
 .pop-card { background: var(--card-bg); border: 2.5px solid var(--card-border); border-radius: var(--radius-pop); box-shadow: var(--sticker-shadow); }
