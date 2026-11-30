@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>資料ダウンロード</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2f7;color:#312b38;font:1rem/1.7 system-ui,sans-serif}main{max-width:38rem;margin:12vh auto;padding:2rem}h1{font-size:1.65rem}ul{padding:0;list-style:none}li{margin:.7rem 0}a{display:block;background:white;border:1px solid #d6cfdf;border-radius:.6rem;padding:1rem;color:#543975}a:focus-visible{outline:3px solid #563680}
+</style>
+</head>
+<body><main><h1>資料ダウンロード</h1>
+<p id="hint">この会話で受け取った専用リンクから開いてください。</p><ul id="files"></ul></main>
+<script>
+const items = new URLSearchParams(location.hash.slice(1)).getAll('f');
+for (const item of items) {
+  const [id, label] = item.split('|');
+  if (!/^libfile_[a-zA-Z0-9_-]+$/.test(id) || !label) continue;
+  const link = document.createElement('a');
+  const url = new URL('https://chatgpt.com/library');
+  url.searchParams.set('file_id', id);
+  url.searchParams.set('account_id', 'personal');
+  link.href = url.href;
+  link.textContent = label;
+  const row = document.createElement('li');
+  row.append(link);
+  document.getElementById('files').append(row);
+}
+if (document.getElementById('files').childElementCount) {
+  document.getElementById('hint').textContent = '資料を選ぶとChatGPTで開きます。ログイン後、ダウンロードしてください。';
+}
+</script></body></html>
