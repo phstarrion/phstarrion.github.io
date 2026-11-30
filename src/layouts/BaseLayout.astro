@@ -12,7 +12,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import PlayerDock from '../components/PlayerDock.astro';
 import { ClientRouter } from 'astro:transitions';
 
-import { xHandle } from '../lib/services';
+import { serviceUrls, xHandle } from '../lib/services';
 
 interface Props {
   title: string;
@@ -34,6 +34,15 @@ const brandImage = '/images/social/kanon-studio-v1.jpg';
 const socialImage = image ?? brandImage;
 const socialImageAlt = imageAlt ?? (socialImage === brandImage ? '月明かりの音楽室と、白銀色の髪・猫耳・丸眼鏡の看板キャラクター。Kanon Studioと作者名の共有用カード' : undefined);
 const imageUrl = new URL(socialImage, site);
+const structuredData = canonicalPath === '/' ? JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Kanon Studio',
+  url: site.href,
+  inLanguage: 'ja',
+  description,
+  publisher: { '@type': 'Person', name: 'Kanon', url: site.href, sameAs: [serviceUrls.x, serviceUrls.suno].filter(Boolean) },
+}) : undefined;
 ---
 
 <!doctype html>
@@ -69,6 +78,8 @@ const imageUrl = new URL(socialImage, site);
     {xHandle && <meta name="twitter:site" content={xHandle} />}
     {xHandle && <meta name="twitter:creator" content={xHandle} />}
     <title>{title}</title>
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    {structuredData && <script type="application/ld+json" set:html={structuredData} />}
     <ClientRouter fallback="swap" />
   </head>
   <body class="theme-pop" data-requested-theme={theme}>

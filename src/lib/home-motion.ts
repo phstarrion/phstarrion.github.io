@@ -64,6 +64,27 @@ export function initHomeMotion() {
     requestParallax();
   };
 
+  // Tilt the newest-song cards toward a fine pointer and move a soft sheen across the jacket.
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const tiltCards = Array.from(document.querySelectorAll<HTMLElement>('.listening-card'));
+  const onTilt = (event: PointerEvent) => {
+    const card = event.currentTarget as HTMLElement;
+    if (reducedMotion.matches || !finePointer.matches || card.hasAttribute('data-now-playing-active')) return;
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    card.style.setProperty('--ry', `${((x - .5) * 9).toFixed(2)}deg`);
+    card.style.setProperty('--rx', `${((.5 - y) * 7).toFixed(2)}deg`);
+    const art = card.querySelector<HTMLElement>('.listening-card__art')?.getBoundingClientRect();
+    if (art) {
+      card.style.setProperty('--mx', `${(((event.clientX - art.left) / art.width) * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(((event.clientY - art.top) / art.height) * 100).toFixed(1)}%`);
+    }
+    card.classList.add('is-tilting');
+  };
+  const offTilt = (event: PointerEvent) => (event.currentTarget as HTMLElement).classList.remove('is-tilting');
+  tiltCards.forEach((card) => { card.addEventListener('pointermove', onTilt); card.addEventListener('pointerleave', offTilt); });
+
   targets.forEach((element) => element.addEventListener('focusin', () => reveal(element)));
   const heroObserver = new IntersectionObserver(([entry]) => {
     heroVisible = entry.isIntersecting;
@@ -80,6 +101,7 @@ export function initHomeMotion() {
   disposeHomeMotion = () => {
     observer?.disconnect();
     heroObserver.disconnect();
+    tiltCards.forEach((card) => { card.removeEventListener('pointermove', onTilt); card.removeEventListener('pointerleave', offTilt); });
     if (frame) window.cancelAnimationFrame(frame);
     window.removeEventListener('scroll', requestParallax);
     window.removeEventListener('resize', requestParallax);

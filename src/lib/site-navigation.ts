@@ -1,4 +1,6 @@
 /** Native details stays open without JavaScript, keeping every route reachable. */
+let dismissBound = false;
+
 export function initSiteNavigation() {
   const menu = document.querySelector<HTMLDetailsElement>('.site-header__menu');
   const summary = menu?.querySelector('summary');
@@ -16,5 +18,17 @@ export function initSiteNavigation() {
     event.preventDefault();
     summary.focus();
     menu.open = false;
+  });
+
+  // On phones the menu is a compact overlay: tapping outside it, or choosing a destination, closes it.
+  // Bound once for the document; it always looks up the menu of the page currently shown.
+  if (dismissBound) return;
+  dismissBound = true;
+  document.addEventListener('click', (event) => {
+    const current = document.querySelector<HTMLDetailsElement>('.site-header__menu');
+    if (!current?.open || window.matchMedia('(min-width: 768px)').matches) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target && current.contains(target) && !target.closest('nav a')) return;
+    current.open = false;
   });
 }

@@ -1,5 +1,20 @@
 # Kanon Studio — Moonlit Atelier
 
+## November 28, 2026 — Power-up pass (review candidate, not deployed)
+
+The user asked to improve the homepage "at full power" without naming a scope. This pass keeps the Milky Pop direction and every existing work, link and text, and improves speed, phones, consistency and the character-led identity.
+
+- **Fonts no longer block rendering**: the ~490 `@font-face` subset rules are moved at build time into `/_astro/fonts.*.css`, loaded with `media="print"` + `onload` and a `<noscript>` fallback (`deferredFonts` in `astro.config.mjs`). Font files are never inlined as data URIs. Shared render-blocking CSS went from about 250 KB to about 9 KB gzipped. `font-display: swap` behaviour is unchanged; the stylesheet link persists across in-site navigation.
+- **Prefetch**: links are prefetched on hover / focus / touch.
+- **Phone header**: one sticky 56px row with a yellow menu pill; the menu opens as a two-column overlay and closes on outside tap, destination tap or Escape. Without JavaScript the list stays open in the page flow as before.
+- **Home**: new section 05 「キャラクターに会う」 (ことにゃん, 花音, 瀬戸なぎ, using only facts in `src/lib/characters.ts`); About is now 06 and the category tiles are a 3 × 2 grid. On phones the three newest songs and the cast are swipeable snap shelves. Square jackets crop from the upper part of portrait covers so faces stay in frame. On fine pointers the newest-song cards tilt toward the cursor with a soft sheen.
+- **Reading progress**: a thin five-colour stripe at the top edge, CSS scroll-driven, only where supported and not under reduced motion.
+- **Works**: two columns on phones (the list is about a third as long).
+- **About**: rebuilt in the pop card language with links from each field to its section. Copy is unchanged.
+- **Discovery**: `sitemap.xml`, `robots.txt` (the temporary `/d/` page is excluded) and `WebSite` structured data on Home.
+- Not done: jackets and previews for songs still marked 音源は準備中 (Suno's file hosts are not reachable from the build environment); Games page restyle; TikTok link (URL not verified).
+- Not verified: Safari and real devices, the reaction backend, link-preview crops.
+
 ## November 12, 2026 — Milky Pop redesign (review candidate, not deployed)
 
 The user then asked to change the whole design to a cute, pop look with cute fonts and a hero that shows off animation technique, and chose **Milky Pastel** colours with **ことにゃん as the hero lead**. This supersedes the night palette, the image-only atelier hero and “no hero copy” for every route. The earlier decisions below are history.
