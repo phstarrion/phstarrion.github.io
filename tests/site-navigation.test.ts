@@ -36,4 +36,18 @@ describe('responsive native navigation', () => {
     initSiteNavigation();
     expect(media.addEventListener).toHaveBeenCalledTimes(1);
   });
+  it('dismisses the phone menu when tapping outside it or choosing a destination, but not inside it', () => {
+    const { menu, summary, link } = setup();
+    const nav = document.querySelector('nav')!;
+    menu.open = true;
+    nav.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(menu.open).toBe(true);
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(menu.open).toBe(false);
+    menu.open = true;
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(menu.open).toBe(false);
+    expect(summary.isConnected).toBe(true);
+  });
 });

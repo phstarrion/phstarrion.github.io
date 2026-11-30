@@ -49,7 +49,7 @@ import { companions, kotone, kotoneDisplayName, kotoneDisplayReading } from '../
     <section class="companions" aria-labelledby="companions-title">
       <header><p class="eyebrow">Studio members</p><h2 id="companions-title">スタジオのなかまたち</h2></header>
       <ul>
-        {companions.map((character) => <li data-reveal>
+        {companions.map((character) => <li id={character.id} data-reveal>
           <div class="companion__art"><img src={character.image} alt={character.imageAlt} width={character.width} height={character.height} loading="lazy" decoding="async" style={`object-position:${character.position}`} data-sizes="(max-width: 767px) 92vw, 420px" /></div>
           <div class="companion__copy">
             <p class="role">{character.role}</p>
