@@ -32,7 +32,7 @@ describe('delivery', () => {
       }
     };
     await walk(dist, '/');
-    const expected = pages.filter((path) => !path.startsWith('/d/'));
+    const expected = pages.filter((path) => !path.startsWith('/d/') && path !== '/temp-downloads/');
     expect([...listed].sort()).toEqual(expected.sort());
     const robots = await read('robots.txt');
     expect(robots).toContain('Sitemap: https://phstarrion.github.io/sitemap.xml');
