@@ -173,10 +173,18 @@ export function initPlayerDock(root: Document = document) {
   seek.addEventListener('input', () => { seeking = true; });
   seek.addEventListener('change', () => { audio.currentTime = Number(seek.value); seeking = false; renderTime(); });
   dock.querySelector('[data-dock-close]')!.addEventListener('click', () => {
+    const restoreFocus = dock.contains(root.activeElement);
     audio.pause();
     dock.hidden = true;
     root.documentElement.classList.remove('dock-open');
     setState('paused');
+    if (restoreFocus) {
+      // Resolve against the current page: navigation may have replaced the launcher.
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-audio-toggle], [data-dock-play]'));
+      const launcher = buttons.find((button) => !button.disabled && !button.closest('[hidden]')
+        && (button.dataset.dockPlay ?? button.getAttribute('aria-controls')?.replace(/^audio-/, '')) === dock.dataset.trackId);
+      launcher?.focus();
+    }
   });
 
   // Capture phase: take over page-level play buttons before the per-element fallback player reacts.

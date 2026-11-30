@@ -112,6 +112,28 @@ describe('persistent listening dock', () => {
     }
   });
 
+  it.each(['original', 'replaced', 'outside'])('restores usable focus on close (%s)', async (scenario) => {
+    const { dock } = mount();
+    initPlayerDock();
+    const launcher = document.querySelector<HTMLButtonElement>('[data-audio-toggle]')!;
+    launcher.focus();
+    launcher.click();
+    await Promise.resolve();
+    let expected: HTMLElement = launcher;
+    if (scenario === 'replaced') {
+      // Client-side navigation replaces the page while the dock persists.
+      const replacement = launcher.cloneNode(true) as HTMLButtonElement;
+      launcher.replaceWith(replacement);
+      expected = replacement;
+    }
+    const close = dock.querySelector<HTMLButtonElement>('[data-dock-close]')!;
+    if (scenario === 'outside') expected.focus();
+    else close.focus();
+    close.click();
+    expect(dock.hidden).toBe(true);
+    expect(document.activeElement).toBe(expected);
+  });
+
   it('stops and hides when closed', async () => {
     const { dock, audio } = mount();
     initPlayerDock();
