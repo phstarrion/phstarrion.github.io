@@ -20,7 +20,7 @@ export const englishShorts = {
   lead: 'ネイティブがよく使う英語フレーズを、1話に10個。ふたりのおしゃべりで覚える、1分ちょっとの縦型ショートです。',
   format: '英語のセリフは音声つき、日本語は字幕',
   /** Set to the verified https:// playlist or channel URL to publish the watch button. */
-  playlistUrl: null as string | null,
+  playlistUrl: 'https://www.youtube.com/playlist?list=PLKX3sN1pW3kc' as string | null,
 };
 
 export const englishShortEpisodes: EnglishShortEpisode[] = [
@@ -29,7 +29,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "まよなかのパンケーキ",
     titleEn: "Midnight Pancakes",
     summary: "真夜中、寝る前に急にパンケーキを焼くことに。",
-    youtubeId: null as string | null,
+    youtubeId: "HK4kkpFMwMg",
     phrases: [
       {
         en: "hit the sack",
@@ -78,7 +78,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "あめの日のゲームたいかい",
     titleEn: "Rainy Day Game Battle",
     summary: "雨の日、アイスを賭けてレースゲームで勝負。",
-    youtubeId: null as string | null,
+    youtubeId: "XP6nStnE8Xs",
     phrases: [
       {
         en: "sleep in",
@@ -127,7 +127,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "おかいものびより",
     titleEn: "Shopping Day",
     summary: "おやつを買いに出たのに、寄り道ばかり。",
-    youtubeId: null as string | null,
+    youtubeId: "usno8yXbUdk",
     phrases: [
       {
         en: "run out of",
@@ -176,7 +176,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "おそうじ大さくせん",
     titleEn: "Cleaning Day",
     summary: "友だちが来る前に、大急ぎで部屋を片づける。",
-    youtubeId: null as string | null,
+    youtubeId: "d7prWT19q0o",
     phrases: [
       {
         en: "Count me out",
@@ -225,7 +225,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "テストべんきょう",
     titleEn: "Study Night",
     summary: "テスト前夜の猛勉強。でも教科は合ってる？",
-    youtubeId: null as string | null,
+    youtubeId: "qa2oqvkYy0E",
     phrases: [
       {
         en: "hit the books",
@@ -274,7 +274,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "ホラーえいがナイト",
     titleEn: "Movie Night",
     summary: "ホラー映画の夜。こわがっているのはどっち？",
-    youtubeId: null as string | null,
+    youtubeId: "ghM8sag-Tnw",
     phrases: [
       {
         en: "not my cup of tea",
@@ -323,7 +323,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "ピクニックびより",
     titleEn: "Picnic Day",
     summary: "ピクニックに出かけたら、空があやしくなってきた。",
-    youtubeId: null as string | null,
+    youtubeId: "FKyZyakzGkE",
     phrases: [
       {
         en: "Rise and shine",
@@ -372,7 +372,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "あさのランニング",
     titleEn: "Morning Run",
     summary: "走りに出たはずが、パン屋さんに吸い込まれる。",
-    youtubeId: null as string | null,
+    youtubeId: "BZVnm1VLkmk",
     phrases: [
       {
         en: "out of shape",
@@ -421,7 +421,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "なくしものたんてい",
     titleEn: "The Missing Phone",
     summary: "なくしたスマホを、探偵ごっこで探す。",
-    youtubeId: null as string | null,
+    youtubeId: "XpCFqFaloH8",
     phrases: [
       {
         en: "Beats me",
@@ -470,7 +470,7 @@ export const englishShortEpisodes: EnglishShortEpisode[] = [
     title: "ひみつのパーティー",
     titleEn: "Secret Party",
     summary: "リリにゃんが、第10話のお祝いをこっそり準備。",
-    youtubeId: null as string | null,
+    youtubeId: "RSPGt7pQ8pI",
     phrases: [
       {
         en: "My lips are sealed",

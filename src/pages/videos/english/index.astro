@@ -4,7 +4,8 @@ import { englishShorts, englishShortEpisodes, englishShortPhraseCount, published
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const watchUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
-const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+const hasPublished = publishedEnglishShorts.length > 0;
+const allPublished = publishedEnglishShorts.length === englishShortEpisodes.length;
 const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
 ---
 <BaseLayout title={`${englishShorts.name} | Kanon Studio`} description={`${englishShorts.cast}の${englishShorts.name}。${englishShorts.lead}`}>
@@ -23,8 +24,9 @@ const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
           <li>{englishShorts.format}</li>
         </ul>
         {englishShorts.playlistUrl
-          ? <a class="button" href={englishShorts.playlistUrl} rel="noopener noreferrer">YouTubeで見る <span aria-hidden="true">↗</span></a>
-          : <p class="eshorts__note">視聴リンクは準備中です。{publishedEnglishShorts.length === 0 && 'まずは各話のフレーズをどうぞ。'}</p>}
+          ? <a class="button" href={englishShorts.playlistUrl} rel="noopener noreferrer">YouTubeの再生リストで見る <span aria-hidden="true">↗</span></a>
+          : <p class="eshorts__note">視聴リンクは準備中です。{!hasPublished && 'まずは各話のフレーズをどうぞ。'}</p>}
+        {hasPublished && !allPublished && <p class="eshorts__note">いまは第{publishedEnglishShorts.map((episode) => episode.number).join('・')}話を公開中。つづきは順次公開します。</p>}
       </div>
       <div class="eshorts__stage" data-reveal>
         <img class="eshorts__chara eshorts__chara--koto" src="/images/english-shorts/koto.webp" alt="ことにゃん。白銀にラベンダーがかかった長い髪とねこ耳、金色の星飾り、メイド服" width="490" height="720" decoding="async" />
@@ -36,6 +38,12 @@ const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
       <header class="eshorts__heading">
         <h2 id="eshorts-episodes-title">全{englishShortEpisodes.length}話とフレーズ</h2>
         <p>各話のカードをひらくと、その回に出てくる10個のフレーズと意味が見られます。</p>
+        {hasPublished && (
+          <label class="eshorts__continuous" data-short-continuous hidden>
+            <input type="checkbox" checked />
+            <span>つづけて再生<small>1話が終わったら、次の話へ進みます</small></span>
+          </label>
+        )}
       </header>
       <ol class="eshorts__list">
         {englishShortEpisodes.map((episode, index) => (
@@ -44,16 +52,17 @@ const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
             <h3><span class="visually-hidden">第{episode.number}話 </span>{episode.title}</h3>
             <p class="episode__en" lang="en">{episode.titleEn}</p>
             <p class="episode__summary">{episode.summary}</p>
-            {episode.youtubeId && (
+            {episode.youtubeId ? (
               <div class="episode__watch">
                 <div class="episode__player" data-short-player>
-                  <button type="button" class="episode__play" data-short-embed={embedUrl(episode.youtubeId)} data-short-title={`第${episode.number}話 ${episode.title}`}>
+                  <button type="button" class="episode__play" data-short-play={episode.youtubeId} data-short-title={`第${episode.number}話 ${episode.title}`}>
                     <span aria-hidden="true">▶</span> ここで再生<span class="visually-hidden">（第{episode.number}話 {episode.title}）</span>
                   </button>
+                  <div class="episode__frame" data-short-frame hidden></div>
                 </div>
                 <a class="text-link" href={watchUrl(episode.youtubeId)} rel="noopener noreferrer">YouTubeで見る<span class="visually-hidden">（第{episode.number}話 {episode.title}）</span> <span aria-hidden="true">↗</span></a>
               </div>
-            )}
+            ) : hasPublished && <p class="episode__pending">動画は準備中</p>}
             <details class="episode__phrases">
               <summary>フレーズ10個を見る<span class="visually-hidden">（第{episode.number}話 {episode.title}）</span></summary>
               <dl>
@@ -70,24 +79,97 @@ const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
 </BaseLayout>
 
 <script>
-  // Progressive enhancement: the YouTube player is requested only after the visitor presses play.
+  // Progressive enhancement. Nothing is requested from YouTube until the visitor presses play.
+  // 「つづけて再生」 moves to the next uploaded episode when one ends; the choice is remembered.
+  const STORAGE_KEY = 'kanon:english-shorts:continuous';
+  const HOST = 'https://www.youtube-nocookie.com';
+  const win = window as any;
+  let api: Promise<boolean> | null = null;
+  let current: { button: HTMLButtonElement; player?: any } | null = null;
+
+  const loadApi = () => (api ??= new Promise<boolean>((resolve) => {
+    if (win.YT?.Player) return resolve(true);
+    const previous = win.onYouTubeIframeAPIReady;
+    win.onYouTubeIframeAPIReady = () => { previous?.(); resolve(true); };
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = () => resolve(false);
+    document.head.append(script);
+    window.setTimeout(() => resolve(Boolean(win.YT?.Player)), 5000);
+  }));
+
+  const continuous = () => document.querySelector<HTMLInputElement>('[data-short-continuous] input')?.checked ?? false;
+  const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-short-play]')];
+
+  const stop = () => {
+    if (!current) return;
+    const frame = current.button.parentElement?.querySelector<HTMLElement>('[data-short-frame]');
+    try { current.player?.destroy?.(); } catch { /* the player may already be gone */ }
+    frame?.replaceChildren();
+    if (frame) frame.hidden = true;
+    current.button.hidden = false;
+    current = null;
+  };
+
+  const play = async (button: HTMLButtonElement, follow = false) => {
+    stop();
+    const frame = button.parentElement?.querySelector<HTMLElement>('[data-short-frame]');
+    const id = button.dataset.shortPlay;
+    if (!frame || !id) return;
+    const title = `${button.dataset.shortTitle}（YouTube）`;
+    button.hidden = true;
+    frame.hidden = false;
+    current = { button };
+    const session = current;
+    if (follow) button.closest('.episode')?.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (await loadApi() && current === session) {
+      const mount = document.createElement('div');
+      frame.replaceChildren(mount);
+      session.player = new win.YT.Player(mount, {
+        host: HOST,
+        videoId: id,
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+        events: {
+          onReady: (event: any) => event.target.getIframe?.()?.setAttribute('title', title),
+          onStateChange: (event: any) => {
+            if (event.data !== 0 || !continuous() || current !== session) return;
+            const list = buttons();
+            const next = list[list.indexOf(button) + 1];
+            if (next) void play(next, true);
+          },
+        },
+      });
+    } else if (current === session) {
+      // The player API could not be loaded: fall back to a plain embed without auto-advance.
+      const iframe = document.createElement('iframe');
+      iframe.src = `${HOST}/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+      iframe.title = title;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+      iframe.allowFullscreen = true;
+      frame.replaceChildren(iframe);
+    }
+  };
+
   const bind = () => {
-    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-short-embed]')) {
+    const toggle = document.querySelector<HTMLElement>('[data-short-continuous]');
+    const input = toggle?.querySelector<HTMLInputElement>('input');
+    if (toggle && input && !toggle.dataset.bound) {
+      toggle.dataset.bound = 'true';
+      toggle.hidden = false;
+      try { if (localStorage.getItem(STORAGE_KEY) === 'off') input.checked = false; } catch { /* storage is optional */ }
+      input.addEventListener('change', () => {
+        try { localStorage.setItem(STORAGE_KEY, input.checked ? 'on' : 'off'); } catch { /* storage is optional */ }
+      });
+    }
+    for (const button of buttons()) {
       if (button.dataset.bound) continue;
       button.dataset.bound = 'true';
-      button.addEventListener('click', () => {
-        const frame = document.createElement('iframe');
-        frame.src = button.dataset.shortEmbed!;
-        frame.title = `${button.dataset.shortTitle}（YouTube）`;
-        frame.allow = 'autoplay; encrypted-media; picture-in-picture';
-        frame.allowFullscreen = true;
-        frame.loading = 'lazy';
-        button.closest('[data-short-player]')?.replaceChildren(frame);
-      });
+      button.addEventListener('click', () => void play(button));
     }
   };
   bind();
   document.addEventListener('astro:page-load', bind);
+  document.addEventListener('astro:before-swap', stop);
 </script>
 
 <style>
@@ -128,8 +210,14 @@ const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
   .episode__player { width: 100%; }
   .episode__play { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 2.5px solid var(--pop-plum); border-radius: 999px; background: var(--pop-yellow); color: var(--pop-plum); font: inherit; font-family: var(--font-display); font-size: 13px; cursor: pointer; box-shadow: 0 4px 0 var(--pop-plum); }
   .episode__play:hover { background: #ffe07f; }
-  .episode__player :global(iframe) { display: block; width: 100%; aspect-ratio: 9 / 16; border: 2.5px solid var(--pop-plum); border-radius: 16px; background: #000; }
+  .episode__frame :global(iframe) { display: block; width: 100%; aspect-ratio: 9 / 16; border: 2.5px solid var(--pop-plum); border-radius: 16px; background: #000; }
 
+  .episode__pending { margin: 10px 0 0; font-size: 12px; color: var(--color-muted); }
+  .eshorts__continuous { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; min-height: 44px; padding: 6px 16px 6px 12px; border: 2px solid var(--pop-plum); border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--pop-mint); cursor: pointer; font-size: 13px; font-weight: 700; color: var(--color-ink); }
+  .eshorts__continuous[hidden] { display: none; }
+  .eshorts__continuous input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+  .eshorts__continuous small { display: block; font-size: 11px; font-weight: 500; color: var(--color-muted); }
+  .eshorts__note + .eshorts__note { margin-top: 8px; }
   .episode__phrases { margin-top: 12px; border-top: 2px dashed var(--color-border); padding-top: 4px; }
   .episode__phrases summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--color-primary); list-style: none; }
   .episode__phrases summary::-webkit-details-marker { display: none; }

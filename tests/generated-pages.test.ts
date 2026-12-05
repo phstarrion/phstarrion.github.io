@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window, type HTMLButtonElement as HappyButtonElement } from 'happy-dom';
 import { describe, expect, it } from 'vitest';
+import { englishShorts, publishedEnglishShorts } from '../src/lib/english-shorts';
 
 // Vite rewrites dynamic new URL() asset references, so derive a real file path first.
 const testDirectory = dirname(fileURLToPath(import.meta.url));
@@ -81,7 +82,14 @@ describe('generated pages', () => {
     expect(htmlPaths.length).toBeGreaterThan(0);
     expect(builtHtml).not.toMatch(/@yourhandle/i);
     expect(builtHtml).not.toMatch(/example\.com/i);
-    expect(builtHtml).not.toMatch(/(?:youtube\.com|youtu\.be)/i);
+    // YouTube is published only for verified destinations: the 英語フレーズ会話ショート playlist and its
+    // uploaded episodes (src/lib/english-shorts.ts). Any other YouTube URL is still a placeholder.
+    const verifiedYouTube = [
+      ...(englishShorts.playlistUrl ? [englishShorts.playlistUrl] : []),
+      ...publishedEnglishShorts.map((episode) => `https://www.youtube.com/shorts/${episode.youtubeId}`),
+    ];
+    const withoutVerifiedYouTube = verifiedYouTube.reduce((html, url) => html.split(url).join(''), builtHtml);
+    expect(withoutVerifiedYouTube).not.toMatch(/(?:youtube\.com|youtu\.be)/i);
     expect(builtHtml).not.toMatch(/glassmorphism/i);
     expect(builtHtml).not.toMatch(/href=["'][^"']*tiktok\.com/i);
   });

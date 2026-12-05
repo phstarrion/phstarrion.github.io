@@ -10,7 +10,8 @@ The user asked to put the series on the site and chose to upload the videos to Y
 - **Videos page**: a card under なぎの地図ノート links to the new page. Home, the header and the footer are unchanged.
 - **Characters**: the two chibi illustrations are the user's own, background removed. リリにゃん is shown by name and appearance only; she is not added to `characters.ts` and no personality or biography is written.
 - The phrases are common everyday expressions chosen for the series; the page does not name any textbook.
-- Not verified: the embedded player with a real video ID (no episode is uploaded yet), Safari and real devices.
+- **December 5 update**: episodes 1–10 are uploaded (playlist 英語フレーズ会話ショート on the かのん kanon channel) and their IDs are set; the hero button opens the playlist. 「つづけて再生」 (on by default, remembered in `localStorage`) advances to the next uploaded episode when one ends, using the YouTube IFrame Player API loaded after the first play; if the API cannot load, a plain embed plays without auto-advance. Episodes not yet uploaded show 「動画は準備中」.
+- Not verified: playback and auto-advance against the real YouTube player (checked with a stubbed player only), Safari and real devices.
 
 ## November 28, 2026 — Power-up pass (review candidate, not deployed)
 

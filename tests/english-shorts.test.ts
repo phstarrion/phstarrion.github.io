@@ -31,9 +31,12 @@ describe('英語フレーズ会話ショート', () => {
     expect(page.querySelectorAll('.episode__phrases dt')).toHaveLength(400);
     const uploaded = englishShortEpisodes.filter((episode) => episode.youtubeId !== null);
     expect(page.querySelectorAll('a[href^="https://www.youtube.com/shorts/"]')).toHaveLength(uploaded.length);
-    expect(page.querySelectorAll('[data-short-embed]')).toHaveLength(uploaded.length);
+    expect(page.querySelectorAll('[data-short-play]')).toHaveLength(uploaded.length);
+    expect(page.querySelectorAll('.episode__pending')).toHaveLength(uploaded.length > 0 ? 40 - uploaded.length : 0);
+    expect(page.querySelector('[data-short-continuous]') !== null).toBe(uploaded.length > 0);
     expect(page.querySelector('iframe')).toBeNull();
     if (englishShorts.playlistUrl === null) expect(page.querySelector('.eshorts__note')?.textContent).toContain('視聴リンクは準備中');
+    else expect(page.querySelector(`a.button[href="${englishShorts.playlistUrl}"]`)).not.toBeNull();
   });
 
   it('is reachable from the videos page and listed in the sitemap', () => {
