@@ -6,6 +6,9 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const watchUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
 const hasPublished = publishedEnglishShorts.length > 0;
 const allPublished = publishedEnglishShorts.length === englishShortEpisodes.length;
+const publishedNumbers = publishedEnglishShorts.map((episode) => episode.number);
+const contiguous = publishedNumbers.every((value, index) => index === 0 || value === publishedNumbers[index - 1] + 1);
+const publishedLabel = publishedNumbers.length > 1 && contiguous ? `第${publishedNumbers[0]}〜${publishedNumbers.at(-1)}話` : `第${publishedNumbers.join('・')}話`;
 const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
 ---
 <BaseLayout title={`${englishShorts.name} | Kanon Studio`} description={`${englishShorts.cast}の${englishShorts.name}。${englishShorts.lead}`}>
@@ -26,7 +29,7 @@ const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
         {englishShorts.playlistUrl
           ? <a class="button" href={englishShorts.playlistUrl} rel="noopener noreferrer">YouTubeの再生リストで見る <span aria-hidden="true">↗</span></a>
           : <p class="eshorts__note">視聴リンクは準備中です。{!hasPublished && 'まずは各話のフレーズをどうぞ。'}</p>}
-        {hasPublished && !allPublished && <p class="eshorts__note">いまは第{publishedEnglishShorts.map((episode) => episode.number).join('・')}話を公開中。つづきは順次公開します。</p>}
+        {hasPublished && !allPublished && <p class="eshorts__note">いまは{publishedLabel}を公開中。つづきは順次公開します。</p>}
       </div>
       <div class="eshorts__stage" data-reveal>
         <img class="eshorts__chara eshorts__chara--koto" src="/images/english-shorts/koto.webp" alt="ことにゃん。白銀にラベンダーがかかった長い髪とねこ耳、金色の星飾り、メイド服" width="490" height="720" decoding="async" />
