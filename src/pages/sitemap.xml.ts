@@ -7,7 +7,7 @@ export const GET: APIRoute = async ({ site }) => {
   const [works, journal] = await Promise.all([getCollection('works'), getCollection('journal')]);
   const day = (date: Date) => date.toISOString().slice(0, 10);
   const pages: { path: string; lastmod?: string }[] = [
-    ...['/', '/music/', '/works/', '/games/', '/videos/', '/characters/', '/journal/', '/about/', '/privacy/'].map((path) => ({ path })),
+    ...['/', '/music/', '/works/', '/games/', '/videos/', '/videos/english/', '/characters/', '/journal/', '/about/', '/privacy/'].map((path) => ({ path })),
     ...works.map((work) => ({ path: `/works/${work.id}/`, lastmod: day(work.data.publishedAt) })),
     ...journal.map((entry) => ({ path: `/journal/${entry.id}/`, lastmod: day(entry.data.publishedAt) })),
   ];

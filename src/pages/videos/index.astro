@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import NagiShowcase from '../../components/NagiShowcase.astro';
 import { nagi } from '../../lib/projects';
+import { englishShorts, englishShortEpisodes, englishShortPhraseCount } from '../../lib/english-shorts';
 ---
 <BaseLayout title={`Videos — ${nagi.name} | Kanon Studio`} description={`${nagi.host}が案内する解説動画シリーズ「${nagi.name}」。${nagi.lead}`}>
   <section class="videos" aria-labelledby="videos-title">
@@ -12,6 +13,19 @@ import { nagi } from '../../lib/projects';
       <p>音楽とイラストのとなりで育てている、もうひとつのシリーズ。<br />「なぜ、そこにあるのか」を、地図を広げて考えます。</p>
     </header>
     <NagiShowcase variant="page" />
+    <section class="videos__more" aria-labelledby="english-shorts-title" data-reveal>
+      <div class="videos__more-art" aria-hidden="true">
+        <img src="/images/english-shorts/koto.webp" alt="" width="490" height="720" loading="lazy" decoding="async" />
+        <img src="/images/english-shorts/riri.webp" alt="" width="441" height="720" loading="lazy" decoding="async" />
+      </div>
+      <div class="videos__more-copy">
+        <p class="eyebrow">SHORT SERIES</p>
+        <h2 id="english-shorts-title">{englishShorts.name}</h2>
+        <p class="videos__more-cast">{englishShorts.cast}</p>
+        <p>{englishShorts.lead}</p>
+        <a class="button" href="/videos/english/">全{englishShortEpisodes.length}話と{englishShortPhraseCount}フレーズを見る <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
   </section>
 </BaseLayout>
 <style>
@@ -20,4 +34,12 @@ import { nagi } from '../../lib/projects';
   .eyebrow { margin: 0 0 12px; font-size: 10px; letter-spacing: .18em; color: var(--color-primary); }
   h1 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(30px, 5vw, 46px); letter-spacing: .04em; line-height: 1.45; }
   .videos__intro > p:last-child { margin: 16px 0 0; color: var(--color-muted); font-size: 14px; line-height: 1.95; }
+  .videos__more { margin-top: clamp(48px, 7vw, 88px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px); align-items: center; padding: clamp(20px, 3vw, 32px); border: 2.5px solid var(--pop-plum); border-radius: 28px; background: #fff; box-shadow: 0 8px 0 var(--pop-pink); }
+  .videos__more-art { display: flex; justify-content: center; align-items: flex-end; gap: 4px; aspect-ratio: 5 / 4; border-radius: 20px; background: linear-gradient(180deg, var(--pop-pink-soft), var(--pop-lav-soft)); overflow: hidden; }
+  .videos__more-art img { width: auto; height: 92%; }
+  .videos__more h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(22px, 3vw, 30px); letter-spacing: .04em; line-height: 1.5; }
+  .videos__more-cast { margin: 8px 0 0; font-family: var(--font-display); font-size: 14px; color: var(--color-primary); }
+  .videos__more-copy > p:not(.eyebrow):not(.videos__more-cast) { margin: 14px 0 0; font-size: 14px; line-height: 1.95; color: var(--color-ink); }
+  .videos__more .button { margin-top: 22px; }
+  @media (max-width: 767px) { .videos__more { grid-template-columns: 1fr; } .videos__more-art { aspect-ratio: 4 / 3; } }
 </style>

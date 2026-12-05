@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { englishShorts, englishShortEpisodes, englishShortPhraseCount, publishedEnglishShorts } from '../../../lib/english-shorts';
+
+const pad = (value: number) => String(value).padStart(2, '0');
+const watchUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
+const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
+const accents = ['pink', 'lav', 'mint', 'yellow', 'sky'] as const;
+---
+<BaseLayout title={`${englishShorts.name} | Kanon Studio`} description={`${englishShorts.cast}の${englishShorts.name}。${englishShorts.lead}`}>
+  <article class="eshorts">
+    <a class="text-link" href="/videos/">← 動画を見る</a>
+
+    <header class="eshorts__hero">
+      <div class="eshorts__copy">
+        <p class="eyebrow">Kanon Studio / Videos</p>
+        <h1 id="eshorts-title">{englishShorts.name}</h1>
+        <p class="eshorts__cast">{englishShorts.cast}</p>
+        <p class="eshorts__lead">{englishShorts.lead}</p>
+        <ul class="eshorts__facts">
+          <li><strong>{englishShortEpisodes.length}</strong>話</li>
+          <li><strong>{englishShortPhraseCount}</strong>フレーズ</li>
+          <li>{englishShorts.format}</li>
+        </ul>
+        {englishShorts.playlistUrl
+          ? <a class="button" href={englishShorts.playlistUrl} rel="noopener noreferrer">YouTubeで見る <span aria-hidden="true">↗</span></a>
+          : <p class="eshorts__note">視聴リンクは準備中です。{publishedEnglishShorts.length === 0 && 'まずは各話のフレーズをどうぞ。'}</p>}
+      </div>
+      <div class="eshorts__stage" data-reveal>
+        <img class="eshorts__chara eshorts__chara--koto" src="/images/english-shorts/koto.webp" alt="ことにゃん。白銀にラベンダーがかかった長い髪とねこ耳、金色の星飾り、メイド服" width="490" height="720" decoding="async" />
+        <img class="eshorts__chara eshorts__chara--riri" src="/images/english-shorts/riri.webp" alt="リリにゃん。ピンクの長い髪とねこ耳、ねこの絵のパーカーにブーツ" width="441" height="720" decoding="async" />
+      </div>
+    </header>
+
+    <section class="eshorts__episodes" aria-labelledby="eshorts-episodes-title">
+      <header class="eshorts__heading">
+        <h2 id="eshorts-episodes-title">全{englishShortEpisodes.length}話とフレーズ</h2>
+        <p>各話のカードをひらくと、その回に出てくる10個のフレーズと意味が見られます。</p>
+      </header>
+      <ol class="eshorts__list">
+        {englishShortEpisodes.map((episode, index) => (
+          <li class={`episode episode--${accents[index % accents.length]}`} id={`episode-${pad(episode.number)}`} data-reveal>
+            <p class="episode__number" aria-hidden="true">{pad(episode.number)}</p>
+            <h3><span class="visually-hidden">第{episode.number}話 </span>{episode.title}</h3>
+            <p class="episode__en" lang="en">{episode.titleEn}</p>
+            <p class="episode__summary">{episode.summary}</p>
+            {episode.youtubeId && (
+              <div class="episode__watch">
+                <div class="episode__player" data-short-player>
+                  <button type="button" class="episode__play" data-short-embed={embedUrl(episode.youtubeId)} data-short-title={`第${episode.number}話 ${episode.title}`}>
+                    <span aria-hidden="true">▶</span> ここで再生<span class="visually-hidden">（第{episode.number}話 {episode.title}）</span>
+                  </button>
+                </div>
+                <a class="text-link" href={watchUrl(episode.youtubeId)} rel="noopener noreferrer">YouTubeで見る<span class="visually-hidden">（第{episode.number}話 {episode.title}）</span> <span aria-hidden="true">↗</span></a>
+              </div>
+            )}
+            <details class="episode__phrases">
+              <summary>フレーズ10個を見る<span class="visually-hidden">（第{episode.number}話 {episode.title}）</span></summary>
+              <dl>
+                {episode.phrases.map((phrase) => (
+                  <div><dt lang="en">{phrase.en}</dt><dd>{phrase.ja}</dd></div>
+                ))}
+              </dl>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  // Progressive enhancement: the YouTube player is requested only after the visitor presses play.
+  const bind = () => {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-short-embed]')) {
+      if (button.dataset.bound) continue;
+      button.dataset.bound = 'true';
+      button.addEventListener('click', () => {
+        const frame = document.createElement('iframe');
+        frame.src = button.dataset.shortEmbed!;
+        frame.title = `${button.dataset.shortTitle}（YouTube）`;
+        frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+        frame.allowFullscreen = true;
+        frame.loading = 'lazy';
+        button.closest('[data-short-player]')?.replaceChildren(frame);
+      });
+    }
+  };
+  bind();
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .eshorts { max-width: 1120px; margin-inline: auto; padding-block: 8px 40px; }
+  .eyebrow { margin: 0 0 12px; font-size: 10px; letter-spacing: .18em; color: var(--color-primary); }
+
+  .eshorts__hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(20px, 4vw, 48px) 0 clamp(32px, 5vw, 56px); }
+  h1 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 4.6vw, 44px); letter-spacing: .04em; line-height: 1.45; }
+  .eshorts__cast { margin: 12px 0 0; font-family: var(--font-display); font-size: 15px; color: var(--color-primary); }
+  .eshorts__lead { margin: 16px 0 0; font-size: 15px; line-height: 1.95; color: var(--color-ink); }
+  .eshorts__facts { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; }
+  .eshorts__facts li { padding: 6px 14px; border: 2px solid var(--pop-plum); border-radius: 999px; background: #fff; box-shadow: 0 3px 0 var(--pop-yellow); font-size: 13px; font-weight: 700; color: var(--color-ink); }
+  .eshorts__facts strong { font-family: var(--font-latin); font-size: 17px; font-weight: 700; color: var(--color-primary); margin-inline-end: 2px; }
+  .eshorts__note { margin: 22px 0 0; font-size: 13px; color: var(--color-muted); }
+  .eshorts .button { margin-top: 24px; }
+
+  .eshorts__stage { position: relative; aspect-ratio: 5 / 4; border: 2.5px solid var(--pop-plum); border-radius: 28px; box-shadow: 0 8px 0 var(--pop-pink); background: radial-gradient(circle at 20% 20%, #fff 0 10px, transparent 11px) 0 0 / 56px 56px, linear-gradient(180deg, var(--pop-pink-soft), var(--pop-lav-soft)); overflow: hidden; }
+  .eshorts__chara { position: absolute; bottom: -4%; width: auto; height: 92%; filter: drop-shadow(0 6px 0 #ffffffcc); }
+  .eshorts__chara--koto { left: 4%; }
+  .eshorts__chara--riri { right: 4%; }
+
+  .eshorts__heading { margin: 0 0 24px; }
+  h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(22px, 3.2vw, 30px); letter-spacing: .04em; line-height: 1.5; }
+  .eshorts__heading p { margin: 10px 0 0; font-size: 14px; line-height: 1.9; color: var(--color-muted); }
+
+  .eshorts__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .episode { --accent: var(--pop-pink); --accent-soft: var(--pop-pink-soft); position: relative; padding: 18px 18px 16px; border: 2.5px solid var(--pop-plum); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--accent); }
+  .episode--lav { --accent: var(--pop-lav); --accent-soft: var(--pop-lav-soft); }
+  .episode--mint { --accent: var(--pop-mint); --accent-soft: var(--pop-mint-soft); }
+  .episode--yellow { --accent: var(--pop-yellow); --accent-soft: var(--pop-yellow-soft); }
+  .episode--sky { --accent: var(--pop-sky); --accent-soft: var(--pop-sky-soft); }
+  .episode__number { margin: 0 0 8px; display: inline-grid; place-items: center; min-width: 44px; padding: 2px 10px; border: 2px solid var(--pop-plum); border-radius: 999px; background: var(--accent-soft); font-family: var(--font-latin); font-weight: 700; font-size: 15px; color: var(--pop-plum); }
+  h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 17px; line-height: 1.5; letter-spacing: .03em; color: var(--color-ink); }
+  .episode__en { margin: 4px 0 0; font-family: var(--font-latin); font-weight: 600; font-size: 13px; color: var(--color-primary); }
+  .episode__summary { margin: 10px 0 0; font-size: 13px; line-height: 1.8; color: var(--color-muted); }
+
+  .episode__watch { margin-top: 12px; display: grid; gap: 4px; justify-items: start; }
+  .episode__player { width: 100%; }
+  .episode__play { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border: 2.5px solid var(--pop-plum); border-radius: 999px; background: var(--pop-yellow); color: var(--pop-plum); font: inherit; font-family: var(--font-display); font-size: 13px; cursor: pointer; box-shadow: 0 4px 0 var(--pop-plum); }
+  .episode__play:hover { background: #ffe07f; }
+  .episode__player :global(iframe) { display: block; width: 100%; aspect-ratio: 9 / 16; border: 2.5px solid var(--pop-plum); border-radius: 16px; background: #000; }
+
+  .episode__phrases { margin-top: 12px; border-top: 2px dashed var(--color-border); padding-top: 4px; }
+  .episode__phrases summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--color-primary); list-style: none; }
+  .episode__phrases summary::-webkit-details-marker { display: none; }
+  .episode__phrases summary::before { content: '＋'; display: inline-grid; place-items: center; width: 24px; height: 24px; border: 2px solid var(--pop-plum); border-radius: 50%; background: var(--accent-soft); color: var(--pop-plum); font-size: 13px; line-height: 1; }
+  .episode__phrases[open] summary::before { content: '－'; }
+  .episode__phrases dl { margin: 4px 0 0; display: grid; gap: 6px; }
+  .episode__phrases dl > div { padding: 8px 12px; border-radius: 12px; background: var(--accent-soft); }
+  .episode__phrases dt { font-family: var(--font-latin); font-weight: 600; font-size: 15px; color: var(--pop-plum); }
+  .episode__phrases dd { margin: 2px 0 0; font-size: 13px; color: var(--color-ink); }
+
+  @media (max-width: 899px) {
+    .eshorts__hero { grid-template-columns: 1fr; }
+    .eshorts__stage { aspect-ratio: 4 / 3; max-width: 520px; }
+    .eshorts__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  }
+  @media (max-width: 560px) {
+    .eshorts__list { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,5 +1,17 @@
 # Kanon Studio — Moonlit Atelier
 
+## December 5, 2026 — 英語フレーズ会話ショート (review candidate, not deployed)
+
+The user asked to put the series on the site and chose to upload the videos to YouTube and embed them (no video files in this repository).
+
+- **New page** `/videos/english/`: ことにゃん and リリにゃん, the series lead, and all 40 episodes as cards (number, title, English title, one-line summary). Each card opens a native `<details>` with that episode's ten phrases and meanings, so it works without JavaScript.
+- **Data** lives in `src/lib/english-shorts.ts`. Same honesty rule as `projects.ts`: `youtubeId: null` renders no player and no link; `playlistUrl: null` renders 「視聴リンクは準備中です。」. To publish an episode, set its `youtubeId` to the 11-character ID of the uploaded Short.
+- **Player**: an uploaded episode shows a 「ここで再生」 button and a 「YouTubeで見る」 link. The YouTube iframe (`youtube-nocookie.com`, 9:16) is created only after the visitor presses the button; nothing is requested from YouTube on page load.
+- **Videos page**: a card under なぎの地図ノート links to the new page. Home, the header and the footer are unchanged.
+- **Characters**: the two chibi illustrations are the user's own, background removed. リリにゃん is shown by name and appearance only; she is not added to `characters.ts` and no personality or biography is written.
+- The phrases are common everyday expressions chosen for the series; the page does not name any textbook.
+- Not verified: the embedded player with a real video ID (no episode is uploaded yet), Safari and real devices.
+
 ## November 28, 2026 — Power-up pass (review candidate, not deployed)
 
 The user asked to improve the homepage "at full power" without naming a scope. This pass keeps the Milky Pop direction and every existing work, link and text, and improves speed, phones, consistency and the character-led identity.
