@@ -117,23 +117,29 @@ export function initPlayerDock(root: Document = document) {
     }
   };
 
+  // Media errors and rejected play promises must offer the same way back.
+  const reportFailure = () => {
+    const track = byId.get(dock.dataset.trackId ?? '');
+    setState('paused');
+    status.textContent = '音源を再生できませんでした。再生ボタンでもう一度お試しください。'
+      + (track?.sunoUrl ? 'Sunoでも聴けます。' : '');
+    audio.removeAttribute('src');
+  };
+
   const play = async (id: string) => {
     const track = byId.get(id);
     if (!track) return;
     const currentAttempt = ++attempt;
     status.textContent = '';
-    if (dock.dataset.trackId !== id || !audio.src) load(track);
+    if (dock.dataset.trackId !== id || !audio.hasAttribute('src')) load(track);
     dock.hidden = false;
     root.documentElement.classList.add('dock-open');
     setState('loading');
     try { await audio.play(); }
     catch (error) {
       if (currentAttempt !== attempt) return;
-      setState('paused');
-      if (!(error instanceof DOMException && error.name === 'AbortError')) {
-        status.textContent = track.sunoUrl ? '音源を再生できませんでした。Sunoでお聴きください。' : '音源を再生できませんでした。もう一度お試しください。';
-        audio.removeAttribute('src');
-      }
+      if (error instanceof DOMException && error.name === 'AbortError') setState('paused');
+      else reportFailure();
     }
   };
   const toggleTrack = (id: string) => {
@@ -157,9 +163,7 @@ export function initPlayerDock(root: Document = document) {
   audio.addEventListener('error', () => {
     if (!audio.getAttribute('src')) return;
     attempt += 1;
-    setState('paused');
-    status.textContent = '音源を再生できませんでした。もう一度お試しください。';
-    audio.removeAttribute('src');
+    reportFailure();
   });
 
   toggle.addEventListener('click', () => { const id = dock.dataset.trackId ?? catalog[0]?.id; if (id) toggleTrack(id); });
@@ -169,10 +173,18 @@ export function initPlayerDock(root: Document = document) {
   seek.addEventListener('input', () => { seeking = true; });
   seek.addEventListener('change', () => { audio.currentTime = Number(seek.value); seeking = false; renderTime(); });
   dock.querySelector('[data-dock-close]')!.addEventListener('click', () => {
+    const restoreFocus = dock.contains(root.activeElement);
     audio.pause();
     dock.hidden = true;
     root.documentElement.classList.remove('dock-open');
     setState('paused');
+    if (restoreFocus) {
+      // Resolve against the current page: navigation may have replaced the launcher.
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-audio-toggle], [data-dock-play]'));
+      const launcher = buttons.find((button) => !button.disabled && !button.closest('[hidden]')
+        && (button.dataset.dockPlay ?? button.getAttribute('aria-controls')?.replace(/^audio-/, '')) === dock.dataset.trackId);
+      launcher?.focus();
+    }
   });
 
   // Capture phase: take over page-level play buttons before the per-element fallback player reacts.

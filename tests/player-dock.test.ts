@@ -89,6 +89,51 @@ describe('persistent listening dock', () => {
     expect(dock.dataset.state).toBe('paused');
   });
 
+  it.each(['media', 'promise'])('retries the selected preview after a %s failure', async (failure) => {
+    const { dock, audio } = mount();
+    initPlayerDock();
+    for (const track of catalog) {
+      vi.mocked(audio.play).mockImplementationOnce(async () => {
+        if (failure === 'promise') throw new Error('unavailable');
+        audio.dispatchEvent(new Event('error'));
+      });
+      const start = document.querySelector<HTMLButtonElement>(track.id === 'first' ? '[data-audio-toggle]' : '[data-dock-play]')!;
+      start.click();
+      await Promise.resolve();
+      const status = dock.querySelector('[data-dock-status]')!;
+      expect(status.textContent).toContain('再生ボタン');
+      expect(status.textContent?.includes('Suno')).toBe(Boolean(track.sunoUrl));
+      expect(audio.hasAttribute('src')).toBe(false);
+      dock.querySelector<HTMLButtonElement>('[data-dock-toggle]')!.click();
+      await Promise.resolve();
+      expect(audio.getAttribute('src')).toBe('/audio/' + track.id + '-preview.mp3');
+      expect(dock.dataset.state).toBe('playing');
+      expect(status.textContent).toBe('');
+    }
+  });
+
+  it.each(['original', 'replaced', 'outside'])('restores usable focus on close (%s)', async (scenario) => {
+    const { dock } = mount();
+    initPlayerDock();
+    const launcher = document.querySelector<HTMLButtonElement>('[data-audio-toggle]')!;
+    launcher.focus();
+    launcher.click();
+    await Promise.resolve();
+    let expected: HTMLElement = launcher;
+    if (scenario === 'replaced') {
+      // Client-side navigation replaces the page while the dock persists.
+      const replacement = launcher.cloneNode(true) as HTMLButtonElement;
+      launcher.replaceWith(replacement);
+      expected = replacement;
+    }
+    const close = dock.querySelector<HTMLButtonElement>('[data-dock-close]')!;
+    if (scenario === 'outside') expected.focus();
+    else close.focus();
+    close.click();
+    expect(dock.hidden).toBe(true);
+    expect(document.activeElement).toBe(expected);
+  });
+
   it('stops and hides when closed', async () => {
     const { dock, audio } = mount();
     initPlayerDock();
